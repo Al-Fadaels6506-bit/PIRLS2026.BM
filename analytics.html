@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="utf-8">
+    <title>تحليل البيانات - منصة اختبارات PIRLS 2026</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <!-- Favicon -->
+    <link href="img/favicon.ico" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstraps.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="css/styles.css" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+
+    <style>
+        .analytics-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            color: white;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            color: #333;
+            border: 1px solid #e9ecef;
+        }
+        
+        .report-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #667eea;
+        }
+        
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .school-report {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .school-report:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Spinner Start -->
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner"></div>
+    </div>
+    <!-- Spinner End -->
+
+    <!-- Topbar Start -->
+    <div class="container-fluid bg-dark px-5 d-none d-lg-block">
+        <div class="row gx-0">
+            <div class="col-lg-8 text-center text-lg-start mb-2 mb-lg-0">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <small class="me-3 text-light"><i class="fa fa-map-marker-alt me-2"></i>مدرسة الفضائل للتعليم الأساسي (1-4)</small>
+                    <small class="me-3 text-light"><i class="fa fa-phone-alt me-2"></i>+968 93387985</small>
+                    <small class="text-light"><i class="fa fa-envelope-open me-2"></i>s6506@moe.om</small>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center text-lg-end">
+                <div class="d-inline-flex align-items-center" style="height: 45px;">
+                    <a class="btn btn-sm btn-outline-light btn-sm-square rounded-circle me-2" href="https://x.com/edugovnsq6506?s=21&t=xZBcci887ApBR23DFgk1fA"><i class="fab fa-twitter fw-normal"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-sm-square rounded-circle me-2" href=""><i class="fab fa-facebook-f fw-normal"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-sm-square rounded-circle me-2" href=""><i class="fab fa-linkedin-in fw-normal"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-sm-square rounded-circle me-2" href="https://www.instagram.com/edugovnsq6506/?igsh=cGNyM2lqajVqcTM2&utm_source=qr#"><i class="fab fa-instagram fw-normal"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+    <!-- Navbar Start -->
+    <div class="container-fluid position-relative p-0">
+        <nav class="navbar navbar-expand-lg navbar-dark px-5 py-3 py-lg-0">
+            <a href="index.html" class="navbar-brand p-0">
+                <h1 class="m-0"><i class="fa fa-user-tie me-2"></i>PIRLS 2026</h1>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-0">
+                    <a href="analytics.html" class="nav-item nav-link active">تحليل البيانات</a>
+                  <a href="platform.html" class="nav-item nav-link">منصة الاختبارات</a>
+                  <a href="info.html" class="nav-item nav-link">نبذة عن الدراسة</a>
+                   <a href="index.html" class="nav-item nav-link">الصفحة الرئيسية</a>
+                   </div>
+            </div>
+        </nav>
+    </div>
+    
+        <div id="header-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3000">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img class="w-100" src="img/IMG-20251106-WA0026.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251106-WA0294.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0052.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0055.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0059.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0062.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0065.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+<div class="carousel-item">
+                    <img class="w-100" src="img/IMG-20251119-WA0066.jpg" alt="Image">
+                    <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+  
+    <!-- Navbar End -->
+
+    <!-- Header Start -->
+    <div class="container-fluid bg-primary py-5 mb-5 page-header">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 text-center">
+                    <h1 class="display-3 text-white animated slideInDown">📊 تحليل البيانات</h1>
+                    
+                    <!-- مؤشر حالة النظام -->
+                    <div id="system-status" class="mb-4">
+                        <div class="d-flex justify-content-center align-items-center">
+                            <div class="me-3">
+                                <span class="badge bg-secondary fs-6" id="connection-status">
+                                    <i class="fas fa-circle"></i> جاري التحقق...
+                                </span>
+                            </div>
+                            <div>
+                                <span class="badge bg-info fs-6" id="data-source">
+                                    <i class="fas fa-database"></i> نظام البيانات
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb justify-content-center">
+                            <li class="breadcrumb-item"><a class="text-white" href="index.html">الرئيسية</a></li>
+                            <li class="breadcrumb-item text-white active" aria-current="page">تحليل البيانات</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Header End -->
+
+    <!-- Analytics Content Start -->
+    <div class="container-xxl py-5">
+        <div class="container">
+            <!-- School Login Screen -->
+            <div class="row justify-content-center">
+                <div class="col-lg-6 col-md-8">
+                    <div id="schoolLogin" class="login-card">
+                        <div class="text-center mb-4">
+                            <h3 class="mb-3 text-primary">🔐 تسجيل دخول المدرسة</h3>
+                            <p class="mb-4 text-muted">يرجى إدخال رمز المدرسة للوصول إلى بيانات مدرستكم</p>
+                        </div>
+                        
+                        <div class="mb-3 text-end">
+                            <label class="form-label text-dark">اسم المدرسة:</label>
+                            <select id="loginSchoolCode" class="form-select text-end">
+                                <option value="">اختر اسم المدرسة</option>
+                                <option value="6313">الجرداء للتعليم الأساسي الصفوف (1-10)</option>
+                                <option value="6116">نور المعرفة للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6506">الفضائل للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6603">بشائر الخير للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6318">لزق للتعليم الأساسي الصفوف (1-9)</option>
+                                <option value="6214">الحوية للتعليم الأساسي الصفوف (1-5)</option>
+                                <option value="6215">روافد الفكر للتعليم الأساسي الصفوف (4) مسائي</option>
+                                <option value="6328">الأفلاج للتعليم الأساسي الصفوف (1-12)</option>
+                                <option value="6329">الانشراح للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6334">المعالي للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6351">منارة العلوم للتعليم الأساسي الصفوف (1-4) مسائي</option>
+                                <option value="6350">شموع الغد للتعليم الأساسي الصفوف (4) مسائي</option>
+                                <option value="6406">القابل للتعليم الأساسي الصفوف (1-4)</option>
+                                <option value="6411">مناهل الحكمة للتعليم الأساسي الصفوف (3-4) مسائي</option>
+                                <option value="admin">مدير النظام</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4 text-end">
+                            <label class="form-label text-dark">كلمة المرور:</label>
+                            <div class="input-group" dir="rtl">
+                                <button class="btn btn-outline-primary" type="button" onclick="togglePasswordVisibility()">
+                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                </button>
+                                <input type="password" id="loginPassword" class="form-control text-end" placeholder="أدخل كلمة المرور">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock text-primary"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-3">
+                            <button id="loginBtn" class="btn btn-primary btn-lg px-5" onclick="loginSchool()">
+                                <i class="fas fa-sign-in-alt me-2"></i>دخول
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                كل مدرسة يمكنها الوصول فقط إلى بياناتها الخاصة
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-md-12">
+                    <div id="controlPanel" class="analytics-card" style="display: none;">
+                        <!-- Centered welcome message -->
+                        <div class="text-center mb-4">
+                            <h2 class="mb-2">🎯 <span id="schoolNameWelcome"></span></h2>
+                            <h3 class="mb-3">مرحبا بك في صفحة التحليل البيانات</h3>
+                            <p class="mb-3">اختر نوع التحليل المطلوب لعرض التقارير والإحصائيات</p>
+                            
+                            <!-- أزرار إدارة البيانات -->
+                            <div class="mb-3">
+                                <button id="sync-data-btn" class="btn btn-outline-primary me-2" onclick="syncDataManually()">
+                                    <i class="fas fa-sync-alt"></i> مزامنة البيانات
+                                </button>
+                                <button id="refresh-data-btn" class="btn btn-outline-info" onclick="refreshDataDisplay()">
+                                    <i class="fas fa-refresh"></i> تحديث العرض
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- User dropdown on the left -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="text-start">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="fas fa-user me-2"></i>
+                                            <span id="dropdownSchoolName"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                                            <li>
+                                                <span class="dropdown-item-text">
+                                                    <i class="fas fa-school me-2 text-primary"></i>
+                                                    <span id="loggedInSchool"></span>
+                                                </span>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item" href="#" onclick="logoutSchool()">
+                                                    <i class="fas fa-sign-out-alt me-2 text-danger"></i>
+                                                    تسجيل خروج
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row justify-content-center">
+                            <div class="col-md-5 mb-3" id="analysisTypeContainer">
+                                <label class="form-label text-white">نوع التحليل:</label>
+                                <select id="analysisType" class="form-select" onchange="changeAnalysisType()">
+                                    <option value="">اختر نوع التحليل</option>
+                                    <option value="school">على مستوى المدرسة</option>
+                                    <option value="governorate" id="governorateOption">على مستوى المحافظة</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5 mb-3" id="schoolSelectorContainer" style="display: none;">
+                                <label class="form-label text-white">اختر المدرسة:</label>
+                                <select id="schoolSelector" class="form-select" onchange="updateSelectedSchool()">
+                                    <option value="">اختر المدرسة</option>
+                                    <option value="6313">الجرداء للتعليم الأساسي الصفوف (1-10)</option>
+                                    <option value="6116">نور المعرفة للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6506">الفضائل للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6603">بشائر الخير للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6318">لزق للتعليم الأساسي الصفوف (1-9)</option>
+                                    <option value="6214">الحوية للتعليم الأساسي الصفوف (1-5)</option>
+                                    <option value="6215">روافد الفكر للتعليم الأساسي الصفوف (4) مسائي</option>
+                                    <option value="6328">الأفلاج للتعليم الأساسي الصفوف (1-12)</option>
+                                    <option value="6329">الانشراح للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6334">المعالي للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6351">منارة العلوم للتعليم الأساسي الصفوف (1-4) مسائي</option>
+                                    <option value="6350">شموع الغد للتعليم الأساسي الصفوف (4) مسائي</option>
+                                    <option value="6406">القابل للتعليم الأساسي الصفوف (1-4)</option>
+                                    <option value="6411">مناهل الحكمة للتعليم الأساسي الصفوف (3-4) مسائي</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label text-white">الفترة الزمنية:</label>
+                                <select id="timePeriod" class="form-select" onchange="updateTimePeriod()">
+                                    <option value="all">جميع الفترات</option>
+                                    <option value="today">اليوم</option>
+                                    <option value="week">هذا الأسبوع</option>
+                                    <option value="month">هذا الشهر</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <button id="generateReport" class="btn btn-light btn-lg" onclick="generateReport()" disabled>
+                                    <i class="fas fa-chart-bar me-2"></i>إنشاء التقرير
+                                </button>
+                                <button id="refreshData" class="btn btn-outline-light btn-lg" onclick="refreshExamData()">
+                                    <i class="fas fa-sync-alt me-2"></i>تحديث البيانات
+                                </button>
+                                <button class="btn btn-outline-light btn-lg" onclick="clearAllData()" title="مسح جميع البيانات (للاختبار فقط)">
+                                    <i class="fas fa-trash me-2"></i>مسح البيانات
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Container -->
+            <div id="reportsContainer" style="display: none;">
+                <!-- School Level Report -->
+                <div id="schoolReport" style="display: none;">
+                    <div class="report-card">
+                        <h3 class="mb-4"><i class="fas fa-school me-2 text-primary"></i>تقرير المدرسة</h3>
+                        <div id="schoolInfo" class="mb-4"></div>
+                        <div id="schoolStats" class="row"></div>
+                        <div id="examResults"></div>
+                        <div id="studentsList"></div>
+                    </div>
+                </div>
+
+                <!-- Governorate Level Report -->
+                <div id="governorateReport" style="display: none;">
+                    <div class="report-card">
+                        <h3 class="mb-4"><i class="fas fa-map me-2 text-primary"></i>تقرير المحافظة</h3>
+                        <div id="governorateStats" class="row mb-4"></div>
+                        <div id="schoolsComparison"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Analytics Content End -->
+
+    <!-- Footer Start -->
+    
+    <div class="container-fluid text-white" style="background: #061429;">
+    
+                    <div  style="height: 75px;" >
+                          <a style="text-align: right;">		
+      <p>حقوق الموقع محفوظة &copy;2026
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+      تصميم : فني دعم أجهزة مدرسية
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;
+    مديرة المدرسة 
+       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;
+        
+      <br>
+     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      بثينة بنت مبارك بن ناصر بني عرابه
+        
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      
+    سامية بنت محمد المحرزية
+    
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        
+      
+					    </div>
+                </div>
+            
+      
+    <!-- Footer End -->
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>خطأ
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-times-circle text-danger" style="font-size: 48px; margin-bottom: 15px;"></i>
+                    <p id="errorMessage" class="fs-5 mb-0"></p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-check me-2"></i>حسناً
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+    <script src="lib/counterup/counterup.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+    
+    <!-- Firebase Configuration and Storage Manager -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/storage-manager.js"></script>
+    
+    <script src="js/analytics.js"></script>
+</body>
+
+</html>
